@@ -1,9 +1,11 @@
 /*
  * Christmas hero — load-in sequence and the teetering pebble tree.
  *
- * Timings follow the motion spec (seconds from page load). Every entrance is a
- * Web Animation with fill "backwards": the element is hidden until its moment,
- * and the page's resting styles are the finished state. With reduced motion,
+ * Timings follow the motion spec (seconds from page load). The page's resting
+ * styles are the finished state. The headline enters with a Web Animation. The
+ * tree's pieces and the button are redrawn every frame anyway, so the same frame
+ * loop drives their entrances too: an outer Web Animation over content that
+ * changes every frame blinks on iPhones. With reduced motion,
  * nothing is scheduled and the finished page simply shows.
  *
  * After load, the stack behaves as one connected, balanced object:
@@ -152,15 +154,6 @@
       fill: 'backwards'
     });
   }
-  function dropKeyframes(dist) {
-    return [
-      { offset: 0, transform: `translateY(${-dist}px)`, opacity: 0, easing: 'cubic-bezier(.55,0,1,.45)' },
-      { offset: 0.12, opacity: 1 },
-      { offset: LAND, transform: 'translateY(0px)', easing: 'cubic-bezier(0,.55,.45,1)' },
-      { offset: 0.84, transform: `translateY(${(-dist * 2.5) / 70}px)`, easing: 'cubic-bezier(.55,0,1,.45)' },
-      { offset: 1, transform: 'translateY(0px)', opacity: 1 }
-    ];
-  }
   function rotAbout(p, c, a) {
     const s = Math.sin(a), co = Math.cos(a);
     const dx = p.x - c.x, dy = p.y - c.y;
@@ -237,6 +230,24 @@
       return sy(Math.max(0, Math.min(1, t)));
     };
   }
+  // A piece's fall at progress p (0-1): how far above its place it is, and its
+  // opacity. It drops, touches down at LAND, bounces slightly, and settles.
+  const fallIn = bezier(0.55, 0, 1, 0.45);
+  const fallOut = bezier(0, 0.55, 0.45, 1);
+  function dropAt(p, dist) {
+    if (p <= 0) return { y: -dist, o: 0 };
+    if (p >= 1) return { y: 0, o: 1 };
+    const bounce = (dist * 2.5) / 70;
+    const y = p < LAND ? -dist * (1 - fallIn(p / LAND))
+      : p < 0.84 ? -bounce * fallOut((p - LAND) / (0.84 - LAND))
+        : -bounce * (1 - fallIn((p - 0.84) / 0.16));
+    return { y, o: p < 0.12 ? fallIn(p / 0.12) : 1 };
+  }
+  const easeOut = bezier(0.2, 0.7, 0.2, 1); // OUT, for motion driven frame by frame
+  const ENTER = { on: false, skip: false }; // on: entrances are scheduled; skip: jump to the end
+  const entered = (start, dur) => (!ENTER.on || ENTER.skip ? 1 : (now() - start) / dur);
+  const BUTTON_DUR = 1.75;
+
   // The ink: a drop that hesitates as a dot, then soaks outwards. One radius
   // drives both the blob inside the button and the reveal of the line below.
   const INK_DUR = 1.0;
@@ -397,6 +408,7 @@
         const h = b.el.offsetHeight;
         if (!w || !h) continue;
         if (b.r == null) b.r = parseFloat(getComputedStyle(b.el).getPropertyValue('--r')) || 14;
+        if (b.clock != null && b.el.style.opacity) continue; // hold the edge still while the button fades in
         const moment = inkMoments.get(b.el);
         const e = moment ? (t - moment.start) / INK_DUR : 1;
         const R = inkRadius(e);
@@ -472,7 +484,7 @@
       let h = 12;
       if (P[name]) { w = P[name].w * s; h = P[name].h * s; }
       if (name !== 'line') { el.style.width = w + 'px'; el.style.height = h + 'px'; }
-      pieces[name] = { wrap, el, w, h };
+      pieces[name] = { name, wrap, el, w, h };
     });
     const linePath = pieces.line.el.querySelector('path');
     linePath.setAttribute('d', roughLinePath(0, 0.9));
@@ -628,7 +640,23 @@
     const pc = { x: PIVOT_C.x * s, y: PIVOT_C.y * s };
 
     function place(piece, x, y, a) {
-      piece.el.style.transform = `translate3d(${(x - piece.w / 2).toFixed(2)}px, ${(y - piece.h / 2).toFixed(2)}px, 0) rotate(${a.toFixed(4)}rad)`;
+      const d = enterPiece(piece);
+      piece.el.style.transform = `translate3d(${(x - piece.w / 2).toFixed(2)}px, ${(y - piece.h / 2 + d).toFixed(2)}px, 0) rotate(${a.toFixed(4)}rad)`;
+    }
+    // Fades a falling piece in, and returns how far off its place it still is.
+    function enterPiece(piece) {
+      const d = dropAt(entered(T[piece.name], DROP), 70 * s);
+      const o = d.o >= 1 ? '' : d.o.toFixed(3);
+      if (piece.o !== o) { piece.el.style.opacity = o; piece.o = o; }
+      return d.y;
+    }
+    const cta = hero.querySelector('.xh-cta');
+    function enterButton() {
+      const p = entered(T.button, BUTTON_DUR);
+      if (p >= 1 && !cta.style.opacity) return;
+      const e = p <= 0 ? 0 : p >= 1 ? 1 : easeOut(p);
+      cta.style.opacity = e >= 1 ? '' : e.toFixed(3);
+      cta.style.translate = e >= 1 ? '' : `0 ${(8 * (1 - e)).toFixed(2)}px`;
     }
 
     // Pose every piece from the body angle and each stone's own rock.
@@ -643,12 +671,13 @@
     const slid = {}; // each stone's current sideways roll into its seat
     const tilted = {}; // ...and its tilt into it (the star)
     function render(A, rel, flex, hop) {
+      enterButton();
       if (hero.offsetParent === null) return; // hidden (desktop vs mobile frame)
       place(ful, fulcrumPose.x, fulcrumPose.y, 0);
       // the line is drawn 200 wide in its own units, scaled with the frame
       if (!reduced) linePath.setAttribute('d', roughLinePath(performance.now() / 1000, 0.9, flex || 0));
       const lc = roll({ x: 0, y: 0 }, A);
-      pieces.line.el.style.transform = `translate3d(${(pivot.x - 100 + lc.x).toFixed(2)}px, ${(pivot.y - 6 + 0.7 * s + lc.y).toFixed(2)}px, 0) rotate(${A.toFixed(4)}rad) scale(${s})`;
+      pieces.line.el.style.transform = `translate3d(${(pivot.x - 100 + lc.x).toFixed(2)}px, ${(pivot.y - 6 + 0.7 * s + lc.y + enterPiece(pieces.line)).toFixed(2)}px, 0) rotate(${A.toFixed(4)}rad) scale(${s})`;
       // the line's top surface, as a thin solid the stones can rest on
       const linePoly = [{ x: -92 * s, y: 0 }, { x: 92 * s, y: 0 }, { x: 92 * s, y: 6 * s }, { x: -92 * s, y: 6 * s }]
         .map((q) => roll(q, A)).map((q) => ({ x: pivot.x + q.x, y: pivot.y + q.y }));
@@ -786,14 +815,8 @@
     }
 
     function schedule() {
-      const dist = 70 * s;
-      ['fulcrum', 'line', ...STONES].forEach((name) => {
-        play(pieces[name].wrap, dropKeyframes(dist), T[name], DROP);
-      });
+      ENTER.on = true; // the tree's pieces and the button: see enterPiece, enterButton
       play(hero.querySelector('.xh-title'), [{ opacity: 0, transform: 'translate(-50%, 10px)' }, { opacity: 1, transform: 'translate(-50%, 0)' }], T.headline, 0.95, OUT);
-      // `translate`, not `transform`: the button's resting transform is a scale, and
-      // overriding it here made the button jump when the animation ended.
-      play(hero.querySelector('.xh-cta-pos'), [{ opacity: 0, translate: '0 8px' }, { opacity: 1, translate: '0 0' }], T.button, 1.75, OUT);
       // The button is "Start writing" from the start (the lock → ink change is
       // parked for now). The holiday line waits for the tree to light up.
       const noteEl0 = hero.querySelector('.xh-note');
@@ -894,6 +917,7 @@
   function finishSequence() {
     if (finished) return;
     finished = true;
+    ENTER.skip = true;
     const t = now();
     document.getAnimations().forEach((anim) => {
       const target = anim.effect && anim.effect.target;
