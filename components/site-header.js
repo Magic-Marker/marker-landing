@@ -49,18 +49,28 @@
 
   function attachLogoScroll(header) {
     const fadeDistance = 84;
-    const mobileFadeDistance = 120;
+    const phone = window.matchMedia('(max-width: 767px)');
     let ticking = false;
+    let pinned = false;
 
     function render() {
       ticking = false;
       const y = Math.max(0, window.scrollY || window.pageYOffset || 0);
+
+      // Phones: the logo and About link scroll away with the page (CSS only),
+      // so nothing is moved from script while scrolling. The pinned Join button
+      // just switches to its black chip; CSS fades it. The gap between the two
+      // thresholds stops it flickering when the scroll rests near one of them.
+      const next = y > (pinned ? 20 : 44);
+      if (next !== pinned) {
+        pinned = next;
+        header.classList.toggle('is-scrolled', pinned);
+      }
+      if (phone.matches) return;
+
       const progress = Math.min(1, y / fadeDistance);
       header.style.setProperty('--logo-shift', `${-(progress * fadeDistance)}px`);
       header.style.setProperty('--logo-opacity', `${1 - progress}`);
-      // Drives the mobile header: the logo + About link scroll up and fade out
-      // while the Join chip stays pinned (see site-foundation mobile styles).
-      header.style.setProperty('--header-progress', `${Math.min(1, y / mobileFadeDistance)}`);
     }
 
     function onScroll() {
@@ -70,6 +80,7 @@
     }
 
     window.addEventListener('scroll', onScroll, { passive: true });
+    if (phone.addEventListener) phone.addEventListener('change', render);
     render();
   }
 

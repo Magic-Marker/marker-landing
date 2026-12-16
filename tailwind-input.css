@@ -267,7 +267,10 @@ html body {
 }
 
 @media (max-width: 767px) {
+  /* The header scrolls away with the page, so the browser moves the logo and
+     About link itself and they can't lag behind the scroll. Only Join is pinned. */
   [data-site-header-mounted] {
+    position: absolute !important;
     height: 104px !important;
   }
 
@@ -279,9 +282,7 @@ html body {
     position: absolute !important;
     left: 50% !important;
     top: 28px !important;
-    transform: translate(-50%, calc(var(--header-progress, 0) * -150px)) !important;
-    opacity: calc(1 - var(--header-progress, 0)) !important;
-    will-change: transform, opacity;
+    transform: translateX(-50%) !important;
   }
 
   .site-header-logo img {
@@ -334,35 +335,37 @@ html body {
     background-size: 100% 3px;
   }
 
-  /* About link drifts up and fades out as you scroll */
-  .site-header-nav a.site-header-link {
-    transform: translateY(calc(var(--header-progress, 0) * -150px)) !important;
-    opacity: calc(1 - var(--header-progress, 0)) !important;
-    will-change: transform, opacity;
-  }
-
-  /* Join stays pinned. As you scroll a solid black chip fades in, and the
-     text + underline shift from ink to white so they stay legible on it.
-     Adjust the chip padding via the inset value below. */
+  /* Join stays pinned. Once the page scrolls, a solid black chip with its own
+     white label fades in over the ink label and underline. Only the chip's
+     opacity changes, so nothing repaints during the fade.
+     The padding mirrors the inset so the two labels sit exactly on top of
+     each other; adjust them together. */
   .site-header-nav button.site-header-link {
-    color: color-mix(in srgb, #111 calc((1 - var(--header-progress, 0)) * 100%), #fff) !important;
+    position: fixed !important;
+    right: 32px;
+    top: 34px;
   }
 
   .site-header-nav button.site-header-link::before {
-    content: '';
+    content: 'Join';
+    content: 'Join' / '';
     position: absolute;
     inset: -14px -22px -16px;
-    z-index: -1;
+    z-index: 1;
+    padding: 14px 22px 16px;
+    color: #fff;
+    white-space: nowrap;
     background-image: url("data:image/svg+xml,%3Csvg width='75' height='40' viewBox='0 0 75 40' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Cg filter='url(%23join-chip)'%3E%3Crect x='0.799805' y='0.800781' width='73' height='38' rx='11' fill='%23111111'/%3E%3Crect x='1.2948' y='1.29578' width='72.01' height='37.01' rx='10.505' stroke='%23111111' stroke-width='0.99'/%3E%3C/g%3E%3Cdefs%3E%3Cfilter id='join-chip' x='-0.000195324' y='0.000781238' width='74.6' height='39.6' filterUnits='userSpaceOnUse' color-interpolation-filters='sRGB'%3E%3CfeFlood flood-opacity='0' result='BackgroundImageFix'/%3E%3CfeBlend mode='normal' in='SourceGraphic' in2='BackgroundImageFix' result='shape'/%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.158730149269104 0.158730149269104' numOctaves='3' seed='2524'/%3E%3CfeDisplacementMap in='shape' scale='1.6000000238418579' xChannelSelector='R' yChannelSelector='G' result='displacedImage' width='100%25' height='100%25'/%3E%3CfeMerge result='effect1_texture'%3E%3CfeMergeNode in='displacedImage'/%3E%3C/feMerge%3E%3C/filter%3E%3C/defs%3E%3C/svg%3E");
     background-size: 100% 100%;
     background-repeat: no-repeat;
-    opacity: var(--header-progress, 0);
+    opacity: 0;
+    transition: opacity 0.22s ease;
+    will-change: opacity;
     pointer-events: none;
   }
 
-  /* Underline fades out as the chip fades in, so the scrolled Join chip has no line under it. */
-  .site-header-nav button.site-header-link::after {
-    opacity: calc(1 - var(--header-progress, 0));
+  [data-site-header-mounted].is-scrolled .site-header-nav button.site-header-link::before {
+    opacity: 1;
   }
 
   .site-header-login {

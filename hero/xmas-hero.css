@@ -1,0 +1,623 @@
+/* Christmas hero (Dec 18): "no waitlist for the holidays".
+   The resting styles here ARE the finished page: every entrance animation is
+   added by the script with fill "backwards", so reduced motion (or no script)
+   simply shows this final state. */
+
+/* ---- First screen: the 1440x900 design frame, scaled to the viewport ---- */
+.xh-frame {
+  position: relative;
+  z-index: 20;
+  height: var(--xh-h, 100svh);
+  pointer-events: none;
+}
+
+.xh {
+  position: absolute;
+  left: 50%;
+  top: 0;
+  width: 1440px;
+  height: 900px;
+  pointer-events: none;
+  transform: translate(-50%, var(--xh-y, 0px)) scale(var(--xh-k, 1));
+  transform-origin: top center;
+  isolation: isolate; /* keeps the holiday line's "under the button" layer inside the hero */
+}
+
+@media (max-width: 767px) {
+  .xh-frame { display: none; }
+}
+
+.xh-defs {
+  position: absolute;
+  width: 0;
+  height: 0;
+  overflow: hidden;
+}
+
+/* ---- Pebble stack ---- */
+.xh-scene {
+  position: absolute;
+  inset: 0;
+}
+
+.xh-drop {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 0;
+  height: 0;
+}
+
+.xh-piece {
+  position: absolute;
+  left: 0;
+  top: 0;
+  display: block;
+  max-width: none;
+  will-change: transform;
+  user-select: none;
+  transform-origin: 50% 50%;
+}
+
+/* The line draws over the pebbles resting on it. */
+.xh-drop[data-piece="line"] {
+  z-index: 2;
+}
+
+.xh-beam {
+  width: 200px;
+  height: 12px;
+  mix-blend-mode: multiply;
+  overflow: visible;
+}
+
+/* ---- Headline ---- */
+.xh-title {
+  position: absolute;
+  left: 50%;
+  top: 172px; /* spacing from Hana's mock: headline · tree · holiday line · button */
+  width: 860px;
+  margin: 0;
+  transform: translateX(-50%);
+  text-align: center;
+  font-family: 'PP Museum', Georgia, 'Times New Roman', serif;
+  font-weight: 400;
+  font-size: 48px; /* as in Hana's mock */
+  line-height: 1.1;
+  letter-spacing: 0;
+  color: #111;
+}
+
+.xh-line {
+  display: block;
+}
+
+/* ---- Start writing button ----
+   The rough, hand-cut edge is a vector path redrawn by the script every
+   frame with a slowly drifting wobble: smooth and crisp at any scale. */
+.xh-cta-pos {
+  position: absolute;
+  left: 50%;
+  top: 657px; /* paired with the holiday line above it */
+  width: 0;
+  height: 50px;
+  pointer-events: auto;
+}
+
+.xh-cta {
+  --r: 14px;
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  width: 230px;
+  height: 50px;
+  color: #fbede2;
+  text-decoration: none;
+  font-family: 'Graphik', Arial, Helvetica, sans-serif;
+  font-size: 13px;
+  line-height: 1;
+  letter-spacing: 2.4px; /* Figma component: label spans 127px */
+  text-transform: uppercase;
+  white-space: nowrap;
+  -webkit-tap-highlight-color: transparent;
+  will-change: transform; /* stays on its own layer: no snap when motion starts or ends */
+  transition: transform 0.25s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+.xh-cta-pos .xh-cta {
+  position: absolute;
+  left: 0;
+  top: 0;
+  transform: translateX(-50%);
+}
+
+.xh-cta-edge {
+  position: absolute;
+  inset: 0;
+}
+
+.xh-cta-svg {
+  position: absolute;
+  left: -4px;
+  top: -4px;
+  width: calc(100% + 8px);
+  height: calc(100% + 8px);
+  overflow: visible;
+}
+
+.xh-cta-outline {
+  opacity: 0; /* covered by the ink in the finished state */
+}
+
+.xh-cta-outline path {
+  fill: none;
+  stroke: #111;
+  stroke-width: 1.2;
+  stroke-linejoin: round;
+}
+
+.xh-ink-blob {
+  fill: #000;
+  transition: fill 0.2s ease;
+}
+
+/* A faint paper grain through the ink, so it reads as printed, not rendered. */
+.xh-ink-grain {
+  opacity: 0; /* Figma button is solid black */
+  mix-blend-mode: screen;
+  pointer-events: none;
+}
+
+.xh-cta-label {
+  grid-area: 1 / 1;
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+}
+
+.xh-cta-old {
+  gap: 8px;
+  color: #111;
+  opacity: 0; /* replaced in the finished state */
+}
+
+.xh-lock {
+  position: relative;
+  display: block;
+  width: 18px;
+  height: 18px;
+  flex: 0 0 18px;
+}
+
+.xh-lock {
+  transform-origin: 50% 70%;
+}
+
+.xh-lock svg {
+  position: absolute;
+  inset: 0;
+  width: 18px;
+  height: 18px;
+}
+
+.xh-lock-closed { opacity: 0; } /* finished state: unlocked */
+
+.xh-cta-arrow {
+  width: 0;
+  height: 14px;
+  margin-left: 0;
+  opacity: 0;
+  transform: translateX(-4px);
+  overflow: visible;
+  transition: width 0.32s cubic-bezier(0.2, 0.7, 0.2, 1), margin 0.32s cubic-bezier(0.2, 0.7, 0.2, 1), opacity 0.2s ease, transform 0.32s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+/* Hover (Figma Property 1=Hover): same size; terracotta, label slides left
+   as the arrow appears. It doesn't move. */
+.xh-cta:hover,
+.xh-cta:focus-visible {
+  outline: none;
+}
+
+.xh-cta:hover .xh-ink-blob,
+.xh-cta:focus-visible .xh-ink-blob {
+  fill: #b65343; /* Figma: Property 1=Hover */
+}
+
+.xh-cta:hover .xh-cta-arrow,
+.xh-cta:focus-visible .xh-cta-arrow {
+  width: 14px;
+  margin-left: 6px; /* + letter-space + the icon's own padding ≈ Figma's 10.5px gap */
+  opacity: 1;
+  transform: none;
+}
+
+.xh-cta:focus-visible .xh-cta-edge {
+  outline: 2px solid rgba(17, 17, 17, 0.35);
+  outline-offset: 5px;
+  border-radius: 16px;
+}
+
+/* ---- Holiday line: slides out from under the button ---- */
+.xh-note-pos {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 618px; /* under the tree, leading into the button */
+  line-height: 0;
+  text-align: center;
+  z-index: -1;
+}
+
+/* The holiday line fades up in one simple move once the tree is lit. */
+.xh-note {
+  transition: opacity 1.2s cubic-bezier(0.25, 0.6, 0.3, 1), transform 1.2s cubic-bezier(0.25, 0.6, 0.3, 1);
+}
+.xh-note.xh-note--wait {
+  opacity: 0;
+  transform: translateY(5px);
+}
+/* Two beats: "A holiday gift:" first, then "skip the waitlist!" */
+.xh-note .xh-word { display: inline-block; }
+.xh-note .xh-word.xh-b {
+  transition: opacity 0.8s cubic-bezier(0.25, 0.6, 0.3, 1), transform 0.8s cubic-bezier(0.25, 0.6, 0.3, 1);
+}
+.xh-note.xh-note--half .xh-word.xh-b,
+.xh-note.xh-note--wait .xh-word.xh-b {
+  opacity: 0;
+  transform: translateY(4px);
+}
+
+.xh-note {
+  display: inline-block;
+  margin: 0;
+  font-family: 'Graphik', Arial, Helvetica, sans-serif;
+  font-weight: 400;
+  font-size: 15px; /* the announcement: second read after the tree */
+  line-height: normal;
+  letter-spacing: 0.3px;
+  color: #000;
+  white-space: nowrap;
+}
+
+/* ---- Learn more (fixed, outside the scaled frame) ---- */
+.xh-more {
+  position: fixed;
+  left: 50%;
+  bottom: 26px;
+  z-index: 78;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 12px;
+  transform: translateX(-50%);
+  font-family: 'Graphik', Arial, Helvetica, sans-serif;
+  font-size: 9.5px;
+  line-height: 1.25;
+  letter-spacing: 1.4px;
+  text-transform: uppercase;
+  color: #000;
+  opacity: 0.5;
+  transition: opacity 0.45s ease, visibility 0s linear 0s;
+}
+
+.xh-more:hover,
+.xh-more:focus-visible {
+  opacity: 0.9;
+  outline: none;
+}
+
+.xh-more svg {
+  width: 12px;
+  height: 12px;
+  overflow: visible;
+  animation: xh-bob 2.6s cubic-bezier(0.45, 0, 0.55, 1) infinite;
+}
+
+@keyframes xh-bob {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(4px); }
+}
+
+.xh-more.is-hidden {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity 0.35s ease, visibility 0s linear 0.35s;
+}
+
+/* ---- Below the fold: "Write with us." leads straight into the app ---- */
+/* Desktop: the closing section follows the Figma frame (Dec 18, node 932:2311).
+   Figma y minus 400 = page-stage y, since the hero sits 400px above the stage. */
+.live-stage .intro-copy {
+  top: 2179px;            /* Figma y 2600 centre, plus 30px more room above */
+  width: 400px;
+  font-size: 26px;
+  font-weight: 400;
+  line-height: 1.3;
+}
+
+.live-stage .waitlist-panel {
+  top: 2305px;            /* Figma y 2675, moved down with the intro */
+}
+
+.waitlist-panel h2 {
+  margin: 0 0 30px;       /* button at Figma y 2739 */
+  font-size: 26px;
+  line-height: 1.3;
+  font-weight: 400;
+  letter-spacing: 0;
+  color: #111;
+}
+
+.waitlist-panel .xh-cta {
+  width: 230px;
+  height: 50px;
+}
+
+/* The closing text just sits there: no load-in. (The block keeps its
+   centring transform; only the lines' rise-in is removed.) */
+.live-stage .intro-copy,
+.live-stage .intro-copy div {
+  opacity: 1 !important;
+  visibility: visible !important;
+  transition: none !important;
+}
+
+.live-stage .intro-copy {
+  transform: translateX(-50%) !important;
+}
+
+.live-stage .intro-copy div {
+  transform: none !important;
+}
+
+/* Phones keep the live site's sizes (no mobile frame in Figma). */
+.m-waitlist { gap: 24px !important; } /* "Write with us." sits close to its button */
+.m-waitlist .xh-cta {
+  margin-top: 0; /* the same button as the hero's: size, type and edge */
+}
+
+/* The essays card joins once the reader has moved past the first screen. */
+[data-fixed-essay-carousel-gate] {
+  transition: opacity 0.6s ease, transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+html:not(.xh-past-hero) [data-fixed-essay-carousel-gate] {
+  opacity: 0;
+  transform: translateY(10px);
+  pointer-events: none;
+}
+
+/* Until the script has scheduled the entrances (same task, before paint). */
+html.xh-pre .xh-drop,
+html.xh-pre .xh-title,
+html.xh-pre .xh-cta-pos,
+html.xh-pre .xh-note,
+html.xh-pre .xh-more {
+  visibility: hidden;
+}
+
+/* ---- Mobile frame (402px, inside .m-stage, which starts 50px above the screen) ---- */
+.xh--m {
+  left: 0;
+  top: var(--m-hero-y, 0px);
+  width: 402px;
+  height: 700px;
+  transform: none;
+  z-index: 5; /* above the page below, so the stones can be tapped (empty areas pass taps through) */
+}
+
+.xh--m .xh-title {
+  top: 150px;
+  text-wrap: balance; /* if it needs 3 lines, they're even */
+  width: 380px;
+  font-size: 27px;
+  line-height: 1.12;
+}
+
+.xh--m .xh-cta-pos {
+  top: calc(545px + var(--m-tree-extra, 0px) + var(--m-title-extra, 0px));
+}
+
+.xh--m .xh-note-pos {
+  top: calc(503px + var(--m-tree-extra, 0px) + var(--m-title-extra, 0px));
+}
+
+.xh--m .xh-note {
+  font-size: 14px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .xh-more svg { animation: none; }
+  .xh-cta, .xh-ink-blob, .xh-cta-arrow, .xh-more, .xh-word { transition: none; }
+  .xh-cta:hover, .xh-cta:focus-visible { transform: none; }
+  .xh-cta-pos .xh-cta:hover, .xh-cta-pos .xh-cta:focus-visible { transform: translateX(-50%); }
+}
+
+/* ---- Holiday dressing: lights and the gift tag ---- */
+.xh-lights {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+  z-index: 3;
+}
+.xh-wire {
+  fill: none;
+  stroke: #2a2622;
+  stroke-width: 1.1;
+  stroke-linecap: round;
+}
+.xh-tag-string {
+  fill: none;
+  stroke: #2a2622;
+  stroke-width: 0.9;
+}
+.xh-tag-body {
+  fill: #fbf4ea;
+  stroke: #111;
+  stroke-width: 1;
+  stroke-linejoin: round;
+}
+.xh-tag-hole {
+  fill: #fbede2;
+  stroke: #111;
+  stroke-width: 0.8;
+}
+.xh-tag-text {
+  font-family: 'Graphik', Arial, Helvetica, sans-serif;
+  fill: #111;
+  letter-spacing: 0.02em;
+}
+
+/* Prototype-only: light treatment switcher */
+.xh-proto-switch {
+  position: fixed;
+  left: 16px;
+  bottom: 16px;
+  z-index: 1000;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+  max-width: calc(100vw - 32px);
+  padding: 6px 8px;
+  border-radius: 10px;
+  background: rgba(255, 250, 243, 0.92);
+  box-shadow: 0 1px 0 rgba(0, 0, 0, 0.06), 0 4px 18px rgba(60, 40, 20, 0.12);
+  font: 10.5px/1 'Graphik', Arial, Helvetica, sans-serif;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: #6b625a;
+}
+.xh-proto-switch span { padding: 0 6px 0 2px; }
+.xh-proto-switch button {
+  font: inherit;
+  letter-spacing: inherit;
+  text-transform: inherit;
+  color: #2a2622;
+  background: none;
+  border: 1px solid transparent;
+  border-radius: 7px;
+  padding: 6px 8px;
+  cursor: pointer;
+}
+.xh-proto-switch button:hover { border-color: rgba(0, 0, 0, 0.15); }
+.xh-proto-switch button.is-on { background: #111; color: #fbede2; }
+
+/* Gift icon before the holiday line (Phosphor "gift", regular, MIT) */
+.xh-gift {
+  display: inline-block;
+  width: 1.1em;
+  height: 1.1em;
+  margin-right: 6px;
+  vertical-align: -0.2em;
+}
+
+/* Phones: the headline wraps as one balanced block (no orphaned word), and
+   the tree moves down if it takes a third line. */
+.xh--m .xh-scene { transform: translateY(var(--m-title-extra, 0px)); }
+html { text-size-adjust: 100%; }
+
+/* Rocks that aren't decoded yet fade in rather than popping in. */
+.m-rock img, .rock-asset img { transition: opacity 0.5s ease; }
+.m-rock img.is-loading, .rock-asset img.is-loading { opacity: 0; }
+
+/* Desktop: the hero frame scales to fit the viewport (--xh-k), but the
+   "Start writing" button always renders at the page's own scale (--scale),
+   so it is exactly the same size as the one at the bottom of the page. */
+/* Both buttons share one scale, never smaller than 78% (tablets shrink the
+   whole desktop page, which made them too small to tap comfortably). */
+:root { --cta-k: max(var(--scale, 1), 0.78); }
+.xh:not(.xh--m) .xh-cta-pos {
+  transform: scale(calc(var(--cta-k) / var(--xh-k, 1)));
+  transform-origin: 0 0;
+}
+@media (min-width: 768px) {
+  .waitlist-panel .xh-cta {
+    transform: scale(calc(var(--cta-k) / var(--scale, 1)));
+    transform-origin: 50% 0;
+  }
+}
+/* Narrow phones: keep the headline off the screen edges. */
+/* Very short phones: no room for the Learn more cue under the button. */
+
+/* ===== Phones: Hana's mobile designs (values set per screen size in the page head) ===== */
+@media (max-width: 767px) {
+  .xh--m .xh-title {
+    top: var(--m-title-top, 150px);
+    width: var(--m-title-w, 340px);
+    max-width: calc(100vw - 30px);
+    font-size: var(--m-title-fs, 30px);
+    line-height: 1.1;
+    text-wrap: initial;
+  }
+  .xh--m .xh-title .xh-line { display: block; }
+  .xh--m .xh-note-pos { top: calc(var(--m-note-top, 560px) + var(--m-title-extra, 0px)); }
+  .xh--m .xh-note { font-size: var(--m-note-fs, 13px); letter-spacing: 0.02em; }
+  .xh--m .xh-gift { width: var(--m-gift, 18px); height: var(--m-gift, 18px); margin-right: 5px; vertical-align: calc((1em - var(--m-gift, 18px)) / 2 - 0.12em); }
+  .xh--m .xh-cta-pos { top: calc(var(--m-cta-top, 600px) + var(--m-title-extra, 0px)); transform: scale(var(--m-cta-s, 1)); transform-origin: 0 0; }
+  .m-waitlist .xh-cta { transform: scale(var(--m-cta-s, 1)); transform-origin: 50% 0; }
+  .xh-more { bottom: calc(var(--xh-more-bottom, 30px) - 16px); font-size: var(--xh-more-fs, 12px); letter-spacing: 0.15em; }
+  html.xh-more-off .xh-more { display: none !important; }
+  /* header: wordmark centred, About left, Join right */
+  .site-header-logo { top: var(--mh-top, 30px) !important; }
+  .site-header-logo img { height: 24px !important; }
+  .site-header-nav { top: calc(var(--mh-top, 30px) + 6px) !important; padding: 0 var(--mh-top, 30px) !important; }
+  .site-header-nav .site-header-link { font-size: var(--mh-fs, 12px) !important; letter-spacing: 0.15em !important; }
+  .site-header-nav a[href="about.html"] { order: 1; }
+  .site-header-nav .site-header-login { display: none !important; } /* phones: About / Join, as on the live site */
+  .site-header-nav .site-header-join { top: calc(var(--mh-top, 30px) + 6px) !important; right: var(--mh-top, 30px) !important; } /* pinned */
+}
+@media (max-width: 767px) {
+  .xh--m .xh-title.xh-title--flow { text-wrap: balance; }
+  .xh--m .xh-title.xh-title--flow .xh-line { display: inline; }
+}
+@media (min-width: 768px) { .site-header-join { display: none !important; } }
+
+/* About button (desktop): the container line is the designed hand-drawn outline
+   (images/about-button.svg, 83x42), drawn as a mask so it keeps the ink colour.
+   The label stays live text. On hover the inside fills with ink, tucked just under
+   the line so the outer edge is always the drawn one. Phones keep the plain link. */
+@media (min-width: 768px) {
+  [data-site-header-mounted] .site-header-nav a.site-header-link[href="about.html"],
+  [data-site-header-mounted] .site-header-nav a.site-header-link[href="about.html"]:hover {
+    position: relative !important;
+    width: 83px !important;
+    height: 42px !important;
+    border-width: 0 !important;
+    border-radius: 0 !important;
+    background: transparent !important;
+    background-color: transparent !important;
+    isolation: isolate;
+  }
+  [data-site-header-mounted] .site-header-nav a.site-header-link[href="about.html"]::before,
+  [data-site-header-mounted] .site-header-nav a.site-header-link[href="about.html"]::after {
+    content: "";
+    position: absolute;
+    pointer-events: none;
+    background-image: none;
+  }
+  [data-site-header-mounted] .site-header-nav a.site-header-link[href="about.html"]::before {
+    inset: 0;
+    z-index: -1;
+    background: rgb(17, 17, 17);
+    -webkit-mask: url("../images/about-button.svg") center / 100% 100% no-repeat;
+    mask: url("../images/about-button.svg") center / 100% 100% no-repeat;
+  }
+  [data-site-header-mounted] .site-header-nav a.site-header-link[href="about.html"]::after {
+    inset: 1px;
+    height: auto;
+    z-index: -1;
+    border-radius: 10px;
+    background: rgb(17, 17, 17);
+    opacity: 0;
+    transition: opacity 0.2s ease;
+  }
+  [data-site-header-mounted] .site-header-nav a.site-header-link[href="about.html"]:hover::after { opacity: 1; }
+}
