@@ -7,16 +7,18 @@
     <title>Marker — A space for thinking and writing</title>
     <meta name="description" content="Marker is writing tool for people who believe in writing. Write with us.">
 
-    <!-- Preload the above-the-fold hero rocks so they download immediately at high
-         priority (default <img> priority is low, so they'd otherwise lag behind
-         the fonts/scripts while the text animates in). Desktop only. -->
-    <link rel="preload" as="image" href="images/rocks-home/new/frame-83352.webp" fetchpriority="high" media="(min-width: 768px)">
-    <link rel="preload" as="image" href="images/rocks-home/new/Vector-7.webp" fetchpriority="high" media="(min-width: 768px)">
-    <link rel="preload" as="image" href="images/rocks-home/new/Vector-3.webp" fetchpriority="high" media="(min-width: 768px)">
-    <link rel="preload" as="image" href="images/rocks-home/new/Vector-6.webp" fetchpriority="high" media="(min-width: 768px)">
-    <link rel="preload" as="image" href="images/rocks-home/new/Vector.webp" fetchpriority="high" media="(min-width: 768px)">
-    <!-- Same idea for the mobile stage's LCP rock (v5, topmost in the stack). -->
-    <link rel="preload" as="image" href="images/rocks-home/mobile/v5.webp" fetchpriority="high" media="(max-width: 767px)">
+    <!-- The holiday tree comes first: its stones are the first thing on screen, so
+         they download ahead of everything else. The two big rocks that peek in at
+         the bottom of a desktop screen follow at normal priority; the rest load
+         from their own tags. -->
+    <link rel="preload" as="image" href="images/xmas/fulcrum.webp" fetchpriority="high">
+    <link rel="preload" as="image" href="images/xmas/gray.webp" fetchpriority="high">
+    <link rel="preload" as="image" href="images/xmas/tan.webp" fetchpriority="high">
+    <link rel="preload" as="image" href="images/xmas/blue.webp" fetchpriority="high">
+    <link rel="preload" as="image" href="images/xmas/black.webp" fetchpriority="high">
+    <link rel="preload" as="image" href="images/xmas/star.webp" fetchpriority="high">
+    <link rel="preload" as="image" href="images/rocks-home/new/Vector-7.webp" media="(min-width: 768px)">
+    <link rel="preload" as="image" href="images/rocks-home/new/frame-83352.webp" media="(min-width: 768px)">
 
     <link rel="icon" type="image/x-icon" href="images/favicon.ico">
     <link rel="icon" type="image/svg+xml" href="images/favicon.svg">
@@ -54,12 +56,6 @@
     <link rel="preload" as="font" type="font/woff2" href="fonts/graphik-regular-webfont.woff2" crossorigin>
     <link rel="stylesheet" href="styles.tailwind.css">
     <link rel="stylesheet" href="hero/xmas-hero.css">
-    <link rel="preload" as="image" href="images/xmas/fulcrum.webp">
-    <link rel="preload" as="image" href="images/xmas/gray.webp">
-    <link rel="preload" as="image" href="images/xmas/tan.webp">
-    <link rel="preload" as="image" href="images/xmas/blue.webp">
-    <link rel="preload" as="image" href="images/xmas/black.webp">
-    <link rel="preload" as="image" href="images/xmas/star.webp">
     <!-- Hide the hero's pieces before first paint only when the script will animate them in. -->
     <script>
         document.documentElement.classList.add('xh-pre');
@@ -1130,11 +1126,11 @@
                 <div class="live-stage">
                 <div class="hero-rock rock-right">
                     <div class="rock-plane">
-                        <div class="rock-asset"><img src="images/rocks-home/new/frame-83352.webp" alt="" fetchpriority="high" decoding="async"></div>
+                        <div class="rock-asset"><img src="images/rocks-home/new/frame-83352.webp" alt="" data-near-fold decoding="async"></div>
                     </div>
                 </div>
                 <div class="hero-rock rock-cream">
-                    <div class="rock-asset"><img src="images/rocks-home/new/Vector.webp" alt="" fetchpriority="high" decoding="async"></div>
+                    <div class="rock-asset"><img src="images/rocks-home/new/Vector.webp" alt="" decoding="async"></div>
                 </div>
                 <div class="hero-rock rock-rust">
                     <div class="rock-asset"><img src="images/rocks-home/new/Vector-1.webp" alt="" decoding="async"></div>
@@ -1143,7 +1139,7 @@
                     <div class="rock-asset"><img src="images/rocks-home/new/Vector-2.webp" alt="" decoding="async"></div>
                 </div>
                 <div class="hero-rock rock-black">
-                    <div class="rock-asset"><img src="images/rocks-home/new/Vector-3.webp" alt="" fetchpriority="high" decoding="async"></div>
+                    <div class="rock-asset"><img src="images/rocks-home/new/Vector-3.webp" alt="" decoding="async"></div>
                 </div>
                 <div class="hero-rock rock-tan">
                     <div class="rock-asset"><img src="images/rocks-home/new/Vector-4.webp" alt="" decoding="async"></div>
@@ -1152,13 +1148,13 @@
                     <div class="rock-asset"><img src="images/rocks-home/new/Vector-5.webp" alt="" decoding="async"></div>
                 </div>
                 <div class="hero-rock rock-gray">
-                    <div class="rock-asset"><img src="images/rocks-home/new/Vector-6.webp" alt="" fetchpriority="high" decoding="async"></div>
+                    <div class="rock-asset"><img src="images/rocks-home/new/Vector-6.webp" alt="" decoding="async"></div>
                 </div>
                 <div class="hero-rock rock-yellow">
-                    <div class="rock-asset"><img src="images/rocks-home/new/Vector-7.webp" alt="" fetchpriority="high" decoding="async"></div>
+                    <div class="rock-asset"><img src="images/rocks-home/new/Vector-7.webp" alt="" data-near-fold decoding="async"></div>
                 </div>
                 <div class="hero-rock rock-red-small">
-                    <div class="rock-asset"><img src="images/small-red.webp" alt="" fetchpriority="high" decoding="async"></div>
+                    <div class="rock-asset"><img src="images/small-red.webp" alt="" decoding="async"></div>
                 </div>
                 <div class="hero-rock rock-marble">
                     <div class="rock-asset"><img src="images/rocks-home/new/Vector-8.webp" alt="" decoding="async"></div>
@@ -1239,7 +1235,7 @@
                 </section>
                 <div class="m-live">
                 <!-- Phone rocks: the source only matches at phone widths, so desktop never downloads them. -->
-                <div class="m-rock" style="left:-18.2px;top:515.95px;width:394.4px;height:232.5px;transform:rotate(-37.49deg) skewX(3.88deg);"><picture><source media="(max-width: 767px)" srcset="images/rocks-home/mobile/v5.webp"><img alt="" fetchpriority="high"></picture></div>
+                <div class="m-rock" style="left:-18.2px;top:515.95px;width:394.4px;height:232.5px;transform:rotate(-37.49deg) skewX(3.88deg);"><picture><source media="(max-width: 767px)" srcset="images/rocks-home/mobile/v5.webp"><img alt="" fetchpriority="low" decoding="async"></picture></div>
                 <div class="m-rock" style="left:221.3px;top:694.95px;width:435.4px;height:275.1px;transform:rotate(164.31deg) scaleX(-1) skewX(3.79deg);"><picture><source media="(max-width: 767px)" srcset="images/rocks-home/mobile/v6.webp"><img alt="" fetchpriority="low" decoding="async"></picture></div>
                 <div class="m-rock" style="left:-12.55px;top:787.6px;width:148.5px;height:153.8px;transform:rotate(-97.32deg);"><picture><source media="(max-width: 767px)" srcset="images/rocks-home/mobile/v7.webp"><img alt="" fetchpriority="low" decoding="async"></picture></div>
                 <div class="m-rock" style="left:15.6px;top:988.7px;width:182.4px;height:307.8px;transform:rotate(49.68deg) skewX(-5.04deg);"><picture><source media="(max-width: 767px)" srcset="images/rocks-home/mobile/v9.webp"><img alt="" fetchpriority="low" decoding="async"></picture></div>
@@ -1318,6 +1314,9 @@
         </div>
     </div>
 
+    <!-- Before the typewriter library, so the hero never waits on another site. -->
+    <script src="hero/pebbles-data.js"></script>
+    <script src="hero/xmas-hero.js"></script>
     <script src="https://unpkg.com/typewriter-effect@2.22.0/dist/core.js" integrity="sha256-UYmwidprLcDnB9n8vDklmEeBSLLcy1mgbb2AC3IZ3+A=" crossorigin="anonymous"></script>
     <script>
         window.MarkerSite.installSiteFoundation();
@@ -1723,7 +1722,7 @@
             }
 
             const heroRocks = Array.from(
-                document.querySelectorAll('.preview-shell .hero-rock img[fetchpriority="high"]')
+                document.querySelectorAll('.preview-shell .hero-rock img[data-near-fold]')
             );
 
             if (heroRocks.length === 0) {
@@ -1854,8 +1853,6 @@
         });
 
     </script>
-    <script src="hero/pebbles-data.js"></script>
-    <script src="hero/xmas-hero.js"></script>
 </body>
 
 </html>

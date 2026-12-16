@@ -139,7 +139,17 @@
   };
   const LEAN = { target: 0, now: 0 }; // pointer / device lean (rad)
 
-  const now = () => performance.now() / 1000;
+  // The sequence clock (seconds). It follows page time, but holds just before the
+  // first stone falls until the tree's images are ready (see releaseTree), so
+  // nothing animates in empty and then pops into view.
+  const HOLD_AT = 0.4;
+  const HOLD_MAX = 4; // on a very slow connection, carry on after this long
+  let held = !reduced;
+  let shift = 0;
+  const now = () => {
+    const t = performance.now() / 1000;
+    return held ? Math.min(t, HOLD_AT) : t - shift;
+  };
   const smooth = (x) => { const t = Math.max(0, Math.min(1, x)); return t * t * (3 - 2 * t); };
   const rand = (a, b) => a + Math.random() * (b - a);
   const clampN = (v, a) => Math.max(-a, Math.min(a, v));
@@ -149,7 +159,7 @@
     if (!el) return null;
     return el.animate(keyframes, {
       duration: duration * 1000,
-      delay: start * 1000 - performance.now(),
+      delay: start * 1000 - performance.now(), // page time, not the sequence clock
       easing: easing || 'linear',
       fill: 'backwards'
     });
@@ -576,7 +586,7 @@
     let capWords = null;
     const capNote = hero.querySelector('.xh-note');
     function drawDeco(linePoly) {
-      const t = performance.now() / 1000;
+      const t = now();
       if (builtStyle !== LIGHTS.style) buildBulbs();
       const st = LIGHT_STYLES[LIGHTS.style].id;
       // the string goes on once every stone has landed
@@ -816,7 +826,7 @@
 
     function schedule() {
       ENTER.on = true; // the tree's pieces and the button: see enterPiece, enterButton
-      play(hero.querySelector('.xh-title'), [{ opacity: 0, transform: 'translate(-50%, 10px)' }, { opacity: 1, transform: 'translate(-50%, 0)' }], T.headline, 0.95, OUT);
+      play(hero.querySelector('.xh-title'), [{ opacity: 0, transform: 'translate(-50%, 10px)' }, { opacity: 1, transform: 'translate(-50%, 0)' }], Math.max(T.headline, performance.now() / 1000), 0.95, OUT); // never waits for the images
       // The button is "Start writing" from the start (the lock → ink change is
       // parked for now). The holiday line waits for the tree to light up.
       const noteEl0 = hero.querySelector('.xh-note');
@@ -891,7 +901,7 @@
 
   // ---- Schedule the entrances (same task as removing xh-pre, so no flash) ----
   heroes.forEach((h) => h.schedule());
-  moreAnim = play(more, [{ opacity: 0 }, { opacity: 0.5 }], T.more, 1.8, 'cubic-bezier(.4,0,.2,1)');
+  if (more) more.style.opacity = '0'; // fades in on the sequence clock, once the tree is released
   heroes.forEach((h) => h.render(LINE_TILT, Object.fromEntries(STONES.map((n) => [n, REL[n].th])), 0));
 
   // ---- Teeter ----
@@ -918,6 +928,7 @@
     if (finished) return;
     finished = true;
     ENTER.skip = true;
+    releaseTree();
     const t = now();
     document.getAnimations().forEach((anim) => {
       const target = anim.effect && anim.effect.target;
@@ -937,7 +948,24 @@
     if (t < T.teeter) { T.teeter = t + 0.6; nextPush = T.teeter + 0.3; }
     if (t < lineLands) lineLands = t;
   }
-  setTimeout(() => { finished = true; }, Math.max(0, SEQ_END * 1000 - performance.now()));
+  // Start the tree's part of the sequence, from wherever the clock was held.
+  function releaseTree() {
+    if (!held) return;
+    const t = performance.now() / 1000;
+    shift = Math.max(0, t - HOLD_AT);
+    held = false;
+    if (more) {
+      more.style.opacity = '';
+      moreAnim = play(more, [{ opacity: 0 }, { opacity: 0.5 }], T.more + shift, 1.8, 'cubic-bezier(.4,0,.2,1)');
+      if (finished) moreAnim.finish();
+    }
+    setTimeout(() => { finished = true; }, Math.max(0, (SEQ_END - now()) * 1000));
+  }
+  const stones = Array.from(document.querySelectorAll('.xh-drop img'));
+  Promise.race([
+    Promise.all(stones.map((im) => im.decode().catch(() => {}))),
+    new Promise((done) => setTimeout(done, HOLD_MAX * 1000))
+  ]).then(releaseTree);
   ['wheel', 'touchstart', 'keydown'].forEach((type) => window.addEventListener(type, finishSequence, { passive: true, once: true }));
   window.addEventListener('scroll', () => { if (window.scrollY > 4) finishSequence(); }, { passive: true });
 
@@ -990,7 +1018,7 @@
     imgs.forEach((im) => {
       if (im.complete && im.naturalWidth) return;
       im.classList.add('is-loading');
-      im.addEventListener('load', () => im.classList.remove('is-loading'), { once: true });
+      im.addEventListener('load', () => im.decode().catch(() => {}).then(() => im.classList.remove('is-loading')), { once: true });
       im.addEventListener('error', () => im.classList.remove('is-loading'), { once: true });
     });
     const warm = () => imgs.forEach((im) => { if (im.decode) im.decode().catch(() => {}); });
