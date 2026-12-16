@@ -791,7 +791,9 @@
         play(pieces[name].wrap, dropKeyframes(dist), T[name], DROP);
       });
       play(hero.querySelector('.xh-title'), [{ opacity: 0, transform: 'translate(-50%, 10px)' }, { opacity: 1, transform: 'translate(-50%, 0)' }], T.headline, 0.95, OUT);
-      play(hero.querySelector('.xh-cta-pos'), [{ opacity: 0, transform: 'translateY(8px)' }, { opacity: 1, transform: 'none' }], T.button, 1.75, OUT);
+      // `translate`, not `transform`: the button's resting transform is a scale, and
+      // overriding it here made the button jump when the animation ended.
+      play(hero.querySelector('.xh-cta-pos'), [{ opacity: 0, translate: '0 8px' }, { opacity: 1, translate: '0 0' }], T.button, 1.75, OUT);
       // The button is "Start writing" from the start (the lock → ink change is
       // parked for now). The holiday line waits for the tree to light up.
       const noteEl0 = hero.querySelector('.xh-note');
