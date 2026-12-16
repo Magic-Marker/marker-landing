@@ -65,8 +65,15 @@
         // buttons; on shorter screens the empty band above the stack is trimmed.
         (function () {
             const r = document.documentElement;
+            let fitW = 0, fitH = 0;
             function fit() {
-                const vw = window.innerWidth, vh = window.innerHeight;
+                const vw = window.innerWidth;
+                // Phones: the browser's toolbar hides and returns as you scroll, changing
+                // the window height. Keep the first height (until the width changes, i.e.
+                // rotation), or the hero and the rocks below it would jump each time.
+                const keep = vw === fitW && vw <= 767 && window.matchMedia('(pointer: coarse)').matches;
+                const vh = keep ? fitH : window.innerHeight;
+                fitW = vw; fitH = vh;
                 const k = Math.max(0.78, Math.min(vw / 1440, vh / 900, 1.15));
                 const spare = vh - 900 * k;
                 const y = spare >= 0 ? spare / 2 : Math.max(spare, -70 * k);
@@ -1780,7 +1787,12 @@
             });
         }
 
-        window.addEventListener('resize', fitMobileQuotes);
+        let quotesW = window.innerWidth;
+        window.addEventListener('resize', () => {
+            if (window.innerWidth === quotesW) return; // only the toolbar moved
+            quotesW = window.innerWidth;
+            fitMobileQuotes();
+        });
         window.addEventListener('load', fitMobileQuotes);
         if (document.fonts && document.fonts.ready) {
             document.fonts.ready.then(fitMobileQuotes);

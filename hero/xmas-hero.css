@@ -572,7 +572,7 @@ html { text-size-adjust: 100%; }
   .site-header-nav .site-header-link { font-size: var(--mh-fs, 12px) !important; letter-spacing: 0.15em !important; }
   .site-header-nav a[href="about.html"] { order: 1; }
   .site-header-nav .site-header-login { display: none !important; } /* phones: About / Join, as on the live site */
-  .site-header-nav .site-header-join { order: 2; }
+  .site-header-nav .site-header-join { top: calc(var(--mh-top, 30px) + 6px) !important; right: var(--mh-top, 30px) !important; } /* pinned */
 }
 @media (max-width: 767px) {
   .xh--m .xh-title.xh-title--flow { text-wrap: balance; }
