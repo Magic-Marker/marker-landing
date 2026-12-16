@@ -77,7 +77,7 @@
                 // picked by width. Values are screen px in each design frame.
                 const SPECS = [
                   { w: 375, h: 667, nav: 30, fsNav: 12, title: [104, 26, 315], tree: [215, 212], cap: [447, 12, 14], btn: [479, 193], more: [30, 10] },
-                  { w: 390, h: 844, nav: 30, fsNav: 12, title: [134, 30, 330], tree: [269, 252], cap: [551, 13, 18], btn: [587, 221], more: [36, 12] },
+                  { w: 390, h: 844, nav: 30, fsNav: 12, title: [134, 30, 330], titleDown: 10, tree: [269, 252], cap: [551, 13, 18], btn: [587, 221], more: [36, 12] },
                   { w: 412, h: 915, nav: 36, fsNav: 13, title: [120, 32, 340], tree: [265, 278], cap: [573, 14, 18], btn: [611, 221], more: [33, 12] },
                   { w: 430, h: 932, nav: 40, fsNav: 13, title: [134, 34, 350], tree: [285, 283], cap: [604, 14, 18], btn: [642, 221], more: [39, 12] }
                 ];
@@ -92,7 +92,7 @@
                 r.style.setProperty('--m-hero-y', '0px');
                 r.style.setProperty('--mh-top', S.nav + 'px');
                 r.style.setProperty('--mh-fs', S.fsNav + 'px');
-                r.style.setProperty('--m-title-top', F(S.title[0]));
+                r.style.setProperty('--m-title-top', F(S.title[0] + (S.titleDown || 0))); // titleDown moves only the headline
                 r.style.setProperty('--m-title-fs', S.title[1] + 'px');
                 r.style.setProperty('--m-title-w', S.title[2] + 'px');
                 r.style.setProperty('--m-note-top', F(S.cap[0]));
