@@ -3,7 +3,7 @@
    (hero/xmas-hero.css); components/start-writing.js draws the hand-cut edge. */
 
 .start-writing-note {
-  margin: 0 0 18px;
+  margin: 22px 0 0;
   font-family: 'Graphik', Arial, Helvetica, sans-serif;
   font-weight: 400;
   font-size: 15px;
