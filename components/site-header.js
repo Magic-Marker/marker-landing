@@ -18,6 +18,9 @@
       ? `${buttonBase.replace(' hover:bg-ink/5', '')} bg-ink text-paperWarm hover:bg-ink`
       : `${buttonBase} bg-transparent text-ink`;
 
+    // Join sizes to its label, with the same space either side as About's.
+    const joinBase = buttonBase.replace('px-[16px]', 'px-[21px]');
+
     const parent = target.parentNode;
 
     // Desktop layout: two equal flex-1 wings keep the logo centred, and the nav
@@ -38,7 +41,7 @@
         <nav class="site-header-nav relative top-[22px] flex min-w-max flex-1 basis-0 items-center justify-end gap-[16px]" aria-label="Primary">
           <a class="site-header-link site-header-login hidden h-[40px] items-center justify-center rounded-[11px] px-[16px] font-mono text-[11px] uppercase leading-[1.25] tracking-[1.1px] opacity-70 hover:opacity-100 text-ink/80 transition-colors hover:bg-ink/5 hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink/25 md:inline-flex" href="https://my.marker.page">Login</a>
           <a class="${aboutClass} w-[82px]" href="about.html"${aboutModal ? ' data-open-about' : ''}>About</a>
-          <button class="${buttonBase} w-[168px] bg-transparent text-ink" type="button" data-focus-waitlist><span class="site-header-join-full">Join the waitlist</span><span class="site-header-join-short">Join</span></button>
+          <button class="${joinBase} bg-transparent text-ink" type="button" data-focus-waitlist><span class="site-header-join-full">Join us</span><span class="site-header-join-short">Join</span></button>
         </nav>
       </header>
     `;
